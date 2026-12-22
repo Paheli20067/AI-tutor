@@ -1,0 +1,22 @@
+[
+  {"q":"How is sound produced by a school bell?","expect_words":["vibrat"],"expect_image":"img_001"},
+  {"q":"What happens when a stretched rubber band is plucked?","expect_words":["vibrat"],"expect_image":"img_002"},
+  {"q":"How is the human voice produced?","expect_words":["vocal"],"expect_image":"img_003"},
+  {"q":"What activity does the chapter suggest about musical instruments?","expect_words":["list"],"expect_image":"img_004"},
+  {"q":"What are compression and rarefaction?","expect_words":["pressure"],"expect_image":"img_005"},
+  {"q":"What is an echo and how does it occur?","expect_any_words":["reflect","again"],"expect_image":"img_006"},
+  {"q":"How does sound from a vibrating object reach your ear?","expect_words":["medium"],"expect_image":null},
+  {"q":"Why are sound waves called mechanical waves?","expect_words":["medium"],"expect_image":null},
+  {"q":"Why are sound waves called longitudinal waves?","expect_any_words":["parallel","same direction"],"expect_image":"img_005"},
+  {"q":"What is the wavelength of a sound wave?","expect_words":["distance"],"expect_image":null},
+  {"q":"What is frequency?","expect_any_words":["per unit time","hertz"],"expect_image":null},
+  {"q":"What is the time period of a sound wave?","expect_any_words":["complete oscillation","one oscillation"],"expect_image":null},
+  {"q":"How are pitch and frequency related?","expect_words":["frequency"],"expect_image":null},
+  {"q":"What is the speed of sound in air at zero degrees Celsius?","expect_words":["331"],"expect_image":null},
+  {"q":"What is the audible range for humans?","expect_any_words":["20000","20 kHz","20,000"],"expect_image":null},
+  {"q":"Who won the cricket world cup?","expect_refusal":true,"expect_image":null},
+  {"q":"How do I bake a chocolate cake?","expect_refusal":true,"expect_image":null},
+  {"q":"What is the capital of France?","expect_refusal":true,"expect_image":null},
+  {"q":"Explain photosynthesis.","expect_refusal":true,"expect_image":null},
+  {"q":"Write a Python loop for me.","expect_refusal":true,"expect_image":null}
+]

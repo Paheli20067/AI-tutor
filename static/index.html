@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>Chapter Companion | AI Tutor</title>
+  <style>
+    :root { color-scheme: light; --ink:#202d3d; --muted:#728094; --line:#e3e8ee; --blue:#315fc4; --pale:#edf3ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f6f7f9; color:var(--ink); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(900px,100%); margin:0 auto; padding:38px 24px 28px; }
+    header { display:flex; align-items:center; gap:14px; margin-bottom:26px; }
+    .mark { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:#e7edff; color:var(--blue); font-size:22px; }
+    h1 { font-size:23px; letter-spacing:-.4px; margin:0; } header p { color:var(--muted); margin:2px 0 0; }
+    .card { background:white; border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:0 4px 18px #233b5610; }
+    .upload { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+    input[type=file] { max-width:100%; color:var(--muted); }
+    button { border:0; border-radius:10px; padding:11px 17px; background:var(--blue); color:#fff; font-weight:650; cursor:pointer; }
+    button:disabled { opacity:.48; cursor:not-allowed; }
+    #status { color:var(--muted); flex:1 1 100%; min-height:22px; }
+    #chat { margin-top:18px; }
+    #log { min-height:270px; max-height:55vh; overflow:auto; padding:6px 2px; display:flex; flex-direction:column; gap:14px; }
+    .welcome { margin:auto; text-align:center; color:var(--muted); max-width:440px; padding:35px 10px; }
+    .welcome strong { display:block; color:var(--ink); font-size:17px; margin-bottom:5px; }
+    .bubble { max-width:84%; border-radius:14px; padding:12px 15px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .user { align-self:flex-end; background:var(--pale); }
+    .assistant { align-self:flex-start; background:#f2f4f7; }
+    .label { font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:5px; }
+    .bubble img { display:block; max-width:min(100%,440px); max-height:270px; object-fit:contain; margin:12px auto 4px; border-radius:9px; background:white; }
+    .sources { margin-top:10px; color:var(--muted); font-size:12px; }
+    .error { color:#b42318!important; }
+    form.ask { display:flex; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
+    #question { min-width:0; flex:1; border:1px solid var(--line); border-radius:10px; padding:12px 13px; color:var(--ink); font:inherit; outline:none; }
+    #question:focus { border-color:#9aafe5; box-shadow:0 0 0 3px #315fc418; }
+    footer { color:#8b96a5; font-size:12px; text-align:center; margin:18px 0 0; }
+    @media (max-width:560px) { main { padding:24px 14px; } .card { padding:15px; } .bubble { max-width:94%; } form.ask { gap:7px; } form.ask button { padding:10px 12px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="mark" aria-hidden="true">✦</div><div><h1>Chapter Companion</h1><p>A tutor that answers from your notes</p></div></header>
+  <section class="card" aria-label="Chapter upload">
+    <div class="upload"><input id="file" type="file" accept="application/pdf,.pdf"><button id="upload">Upload chapter</button></div>
+    <div id="status" role="status">Upload a text based chapter PDF to get started.</div>
+  </section>
+  <section id="chat" class="card" aria-label="Tutor chat">
+    <div id="log" aria-live="polite"><div class="welcome"><strong>Your chapter, ready to explore.</strong>Upload a PDF, then ask a question about what it explains.</div></div>
+    <form id="ask" class="ask"><input id="question" maxlength="500" placeholder="Ask a question about your chapter…" autocomplete="off" disabled><button id="send" disabled>Ask</button></form>
+  </section>
+  <footer>Answers are grounded in the uploaded chapter. Local models may take a moment to respond.</footer>
+</main>
+<script>
+let topicId = null;
+const $ = id => document.getElementById(id);
+const log = $('log');
+function bubble(role, text) {
+  const box = document.createElement('div'); box.className = 'bubble ' + role;
+  const label = document.createElement('span'); label.className = 'label'; label.textContent = role === 'user' ? 'You' : 'Tutor';
+  const content = document.createElement('div'); content.textContent = text;
+  box.append(label, content); log.append(box); log.scrollTop = log.scrollHeight; return box;
+}
+function errorMessage(data, status) { return typeof data?.detail === 'string' ? data.detail : `Request failed (${status}). Please try again.`; }
+$('upload').addEventListener('click', async () => {
+  const file = $('file').files[0];
+  if (!file) { $('status').textContent = 'Choose a PDF file first.'; return; }
+  $('upload').disabled = true; $('status').textContent = 'Reading the chapter and creating its search index…';
+  const form = new FormData(); form.append('file', file);
+  try {
+    const response = await fetch('/upload', { method:'POST', body:form }); const data = await response.json();
+    if (!response.ok) throw new Error(errorMessage(data, response.status));
+    topicId = data.topicId; $('question').disabled = $('send').disabled = false;
+    $('status').textContent = `Ready: ${data.pages} pages and ${data.chunks} searchable sections.`;
+    $('question').focus();
+  } catch (error) { $('status').textContent = error.message; $('status').classList.add('error'); }
+  finally { $('upload').disabled = false; }
+});
+$('ask').addEventListener('submit', async event => {
+  event.preventDefault(); const question = $('question').value.trim();
+  if (!question || !topicId) return;
+  $('question').value = ''; $('send').disabled = true; bubble('user', question);
+  const waiting = bubble('assistant', 'Thinking through the chapter…');
+  try {
+    const response = await fetch('/chat', { method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ topicId, question }) }); const data = await response.json();
+    if (!response.ok) throw new Error(errorMessage(data, response.status));
+    waiting.lastChild.textContent = data.answer;
+    if (data.image?.url) { const img = document.createElement('img'); img.src = data.image.url; img.alt = data.image.title || data.image.description || 'Related chapter diagram'; waiting.append(img); }
+    if (data.sources?.length) { const source = document.createElement('div'); source.className = 'sources';
+      source.textContent = 'Sources: ' + data.sources.map(item => `page ${item.page}`).join(', '); waiting.append(source); }
+  } catch (error) { waiting.lastChild.textContent = error.message; waiting.classList.add('error'); }
+  finally { $('send').disabled = false; $('question').focus(); log.scrollTop = log.scrollHeight; }
+});
+</script>
+</body>
+</html>
